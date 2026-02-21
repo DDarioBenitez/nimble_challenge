@@ -1,7 +1,7 @@
-//Soy conciente que esta informacion deberia estar en un .env pero considerando que esun challenge y es un endpoint que funciona especificamente con mi correo no crei necesario añadir un .env para esto puesto que solo serian mas pasos a ejecutar para probar la app para el examinador
+//Soy conciente que esta informacion deberia estar en un .env pero considerando que es un challenge y es un endpoint que funciona especificamente con mi correo no crei necesario añadir un .env para esto puesto que solo serian mas pasos a ejecutar para probar la app para el examinador
 const BASE_URL = "https://botfilter-h5ddh6dye8exb7ha.centralus-01.azurewebsites.net";
 
-async function getCandidateData(id: string = "benitez_trabaja@hotmail.com") {
+async function getCandidateData(id: string) {
     return await fetch(`${BASE_URL}/api/candidate/get-by-email?email=${id}`)
         .then((response) => response.json())
         .catch((error) => {
