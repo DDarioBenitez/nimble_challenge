@@ -4,22 +4,45 @@ import SkeletonCard from "./SkeletonCard";
 import { getCandidateData, getJobsData } from "../services";
 import LoginForm from "./LoginForm";
 import Toast from "./Toast";
+import { submitApplication } from "../services/api";
+import { Job, Candidate, JobStatus, ToastData } from "../types";
 
 export default function JobList() {
-    const [jobs, setJobs] = useState([]);
+    const [jobs, setJobs] = useState<Job[]>([]);
     const [loading, setLoading] = useState(true);
-    const [candidateData, setCandidateData] = useState(null);
-    const [error, setError] = useState(null);
-    const [toast, setToast] = useState(null);
+    const [candidateData, setCandidateData] = useState<Candidate | null>(null);
+    const [error, setError] = useState<string | null>(null);
+    const [toast, setToast] = useState<ToastData | null>(null);
+    const [jobStatuses, setJobStatuses] = useState<Record<string, JobStatus>>({});
 
-    const fetchCandidateData = (email) => {
+    const fetchCandidateData = (email: string) => {
         getCandidateData(email).then((data) => {
             if (data.error || !data.uuid) {
                 setToast({ message: "No information found. Please try again.", type: "error" });
                 return;
             }
-            setCandidateData(data);
+            setCandidateData(data as Candidate);
         });
+    };
+
+    const onSubmitApplication = (jobId: string, repoUrl: string) => {
+        if (!candidateData) return;
+        
+        setJobStatuses((prev) => ({ ...prev, [jobId]: "loading" }));
+        submitApplication(candidateData.candidateId, jobId, repoUrl, candidateData.uuid, candidateData.applicationId)
+            .then((response) => {
+                if (response.ok) {
+                    setJobStatuses((prev) => ({ ...prev, [jobId]: "success" }));
+                    setToast({ message: "Application submitted successfully!", type: "success" });
+                } else {
+                    setJobStatuses((prev) => ({ ...prev, [jobId]: "idle" }));
+                    setToast({ message: response.error || "Failed to submit application", type: "error" });
+                }
+            })
+            .catch(() => {
+                setJobStatuses((prev) => ({ ...prev, [jobId]: "idle" }));
+                setToast({ message: "Error connecting to server", type: "error" });
+            });
     };
 
     useEffect(() => {
@@ -27,7 +50,7 @@ export default function JobList() {
             getJobsData()
                 .then((data) => {
                     if (Array.isArray(data)) {
-                        setJobs(data);
+                        setJobs(data as Job[]);
                     } else {
                         setError("Could not load positions");
                         setToast({ message: "Error loading positions", type: "error" });
@@ -92,7 +115,7 @@ export default function JobList() {
                                     className="animate-fade-in-up opacity-0"
                                     style={{ animationDelay: `${index * 80}ms`, animationFillMode: "forwards" }}
                                 >
-                                    <JobCard job={job} />
+                                    <JobCard job={job} showToast={setToast} onSubmit={onSubmitApplication} status={jobStatuses[job.id] || "idle"} />
                                 </div>
                             ))
                         )}

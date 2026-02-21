@@ -17,7 +17,7 @@ async function getJobsData() {
         });
 }
 
-async function submitApplication(candidateId: string, jobId: string, repoUrl: string, uuid: string) {
+async function submitApplication(candidateId: string, jobId: string, repoUrl: string, uuid: string, applicationId: string) {
     return await fetch(`${BASE_URL}/api/candidate/apply-to-job`, {
         method: "POST",
         headers: {
@@ -28,6 +28,7 @@ async function submitApplication(candidateId: string, jobId: string, repoUrl: st
             jobId: jobId,
             candidateId: candidateId,
             repoUrl: repoUrl,
+            applicationId: applicationId,
         }),
     })
         .then((response) => response.json())
